@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/WelcomeScene.unity
+    guid: b767c80cbeb71674c9d417d5c81d2409
+  - enabled: 1
+    path: Assets/Scenes/KidLoginScene.unity
+    guid: 8561fee2c3840d74ba6a718573e76bb7
+  - enabled: 1
+    path: Assets/Scenes/ParentLoginScene.unity
+    guid: 31254a0f7252bb14bb6df8144352e47c
+  - enabled: 1
+    path: Assets/Scenes/ParentRegisterScene.unity
+    guid: 414d0a431abc15e4fa70d26edacf2ae9
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  m_UseUCBPForAssetBundles: 0
