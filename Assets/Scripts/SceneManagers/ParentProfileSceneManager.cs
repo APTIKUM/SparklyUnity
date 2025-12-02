@@ -57,7 +57,4 @@ public class ParentProfileSceneManager : MonoBehaviour
             ExitButton.onClick.AddListener(SceneLoader.GoToWelcomeScene);
         }
     }
-
-    
-
 }

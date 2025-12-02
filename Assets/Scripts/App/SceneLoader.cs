@@ -11,6 +11,8 @@ namespace Assets.Scripts.App
 
         public static void GoToKidLoginScene() => 
             GoToScene("KidLoginScene");
+        public static void GoToParentFamilyScene() => 
+            GoToScene("ParentFamilyScene");
 
         public static void GoToParentLoginScene() =>
             GoToScene("ParentLoginScene");

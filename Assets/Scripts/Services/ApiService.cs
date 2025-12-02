@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 using Newtonsoft.Json;
+using NUnit.Framework;
+using System.Collections.Generic;
 
 namespace Assets.Scripts.Services
 {
@@ -130,6 +132,18 @@ namespace Assets.Scripts.Services
             string json =  await RequestAsync($"Parents/{id}", "PUT", dataUpdate);
 
             return JsonConvert.DeserializeObject<Parent>(json);
+        }
+
+        public async Task<List<Kid>> GetParentsKidsAsync(int id)
+        {
+            string json = await RequestAsync($"Parents/{id}/kids", "GET");
+
+            if (!string.IsNullOrEmpty(json))
+            {
+                return JsonConvert.DeserializeObject<List<Kid>>(json);
+            }
+
+            return new List<Kid>();
         }
 
         public async void Changepassword(int id, string currentPassword, string newPassword)

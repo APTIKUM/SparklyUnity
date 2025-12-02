@@ -1,5 +1,6 @@
 ﻿using Assets.Scripts.Models;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ namespace Assets.Scripts.Services
         public static AuthParentService Instance { get; set; }
         public Parent CurrentParent { get; private set; }
         public bool IsAuthenticated => CurrentParent != null;
+        public List<Kid> Kids { get; private set; }
+        public Kid SelectedKid {get; private set;}
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static async Task Initialize()
@@ -21,6 +24,8 @@ namespace Assets.Scripts.Services
                 DontDestroyOnLoad(obj);
 
                 Instance.CurrentParent = await ApiService.Instance.GetParentAsync(4);
+
+                await Instance.LoadKidsAsync();
             }
         }
 
@@ -55,8 +60,8 @@ namespace Assets.Scripts.Services
             try
             {
                 CurrentParent = await ApiService.Instance.LoginParentAsync(email, password);
-
                 Debug.Log($"Parent login success: {CurrentParent.Name} (ID: {CurrentParent.Id})");
+                await LoadKidsAsync();
                 return CurrentParent;
             }
             catch (Exception ex)
@@ -91,6 +96,21 @@ namespace Assets.Scripts.Services
 
         }
 
+        public async Task<List<Kid>> LoadKidsAsync()
+        {
+            try
+            {
+                Kids = await ApiService.Instance.GetParentsKidsAsync(CurrentParent.Id);
+
+                return Kids;
+            }
+            catch(Exception ex)
+            {
+                Debug.LogError($"Load kids failed: {ex.Message}");
+                throw new Exception($"Load kids failed: {ex.Message}");
+            }
+        }
+
         public async Task<Parent> RefreshCurrentParentAsync()
         {
             if (!IsAuthenticated)
@@ -102,6 +122,7 @@ namespace Assets.Scripts.Services
             {
                 CurrentParent = await ApiService.Instance.GetParentAsync(CurrentParent.Id);
                 Debug.Log($"parent data refreshed: {CurrentParent.Name}");
+                await LoadKidsAsync();
                 return CurrentParent;
             }
             catch (Exception ex)
