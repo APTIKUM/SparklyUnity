@@ -1,0 +1,52 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+
+namespace Assets.Scripts.App
+{
+    internal static class SceneLoader
+    {
+        private static Stack<string> _route = new();
+
+        public static void GoToKidLoginScene() => 
+            GoToScene("KidLoginScene");
+
+        public static void GoToParentLoginScene() =>
+            GoToScene("ParentLoginScene");
+
+        public static void GoToParentRegisterScene() =>
+            GoToScene("ParentRegisterScene");
+
+        public static void GoToWelcomeScene() =>
+            GoToScene("WelcomeScene");
+
+        public static void GoToParentSettingsScene() =>
+            GoToScene("ParentSettingsScene");
+
+        public static void GoToParentProfileScene() =>
+            GoToScene("ParentProfileScene");
+
+        public static void GoToScene(string sceneName)
+        {
+            _route.Push(sceneName);
+            SceneManager.LoadScene(sceneName);
+            Debug.Log($"Go to {sceneName} scene");
+        }
+
+        public static void GoBack()
+        {
+            
+            if(_route.TryPop(out var popScene))
+            {
+                SceneManager.UnloadSceneAsync(popScene);
+            }
+
+            if (_route.TryPeek(out var sceneName))
+            {
+                SceneManager.LoadScene(sceneName);
+                Debug.Log($"Go to {sceneName} scene");
+            }
+        }
+    }
+}

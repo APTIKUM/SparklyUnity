@@ -1,0 +1,135 @@
+﻿using Assets.Scripts.Models;
+using System;
+using System.Text;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Networking;
+using Newtonsoft.Json;
+
+namespace Assets.Scripts.Services
+{
+    internal class ApiService : MonoBehaviour
+    {
+        public static ApiService Instance { get; private set;}
+
+        //private const string BASE_URL = "http://89.111.162.74:8080/api/";
+        private const string BASE_URL = "https://localhost:7136/api/";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        public static void Initialize()
+        {
+            if (Instance == null)
+            {
+                var obj = new GameObject("ApiService");
+                Instance = obj.AddComponent<ApiService>();
+                DontDestroyOnLoad(obj);
+            }
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) 
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        public async Task<bool> TestConnectionAsync()
+        {
+            try
+            {
+                var response = await RequestAsync("Ping", "GET", acceptHeader: "*/*");
+                return response == "Pong";
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<Kid> GetKidAsync(string kidId)
+        {
+            string json = await RequestAsync($"Kids/{kidId}", "GET");
+
+            return JsonConvert.DeserializeObject<Kid>(json);
+        }
+
+        private async Task<string> RequestAsync(string endpoint, string method, object data = null, string contentType = "application/json", string acceptHeader = "application/json")
+        {
+            var url = BASE_URL + endpoint;
+
+            using UnityWebRequest request = new UnityWebRequest(url, method);
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("accept", acceptHeader);
+
+            if (data != null)
+            {
+                if (data is byte[] byteData)
+                {
+                    request.uploadHandler = new UploadHandlerRaw(byteData);
+                }
+                else if (data is string stringData)
+                {
+                    byte[] bodyRaw = Encoding.UTF8.GetBytes(stringData);
+                    request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+                }
+                else
+                {
+                    string jsonData = JsonConvert.SerializeObject(data);
+                    byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
+                    request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+                }
+                request.SetRequestHeader("Content-Type", contentType);
+            }
+
+            var operation = request.SendWebRequest();
+
+            while (!operation.isDone)
+                await Task.Yield();
+
+            if (request.result == UnityWebRequest.Result.Success)
+            {
+                return request.downloadHandler.text.Trim();
+            }
+            else
+            {
+                throw new Exception($"HTTP Error: {request.error} - {request.downloadHandler.text}");
+            }
+        }
+
+        public async Task<Parent> GetParentAsync(int parentId)
+        {
+            string json = await RequestAsync($"Parents/{parentId}", "GET");
+
+            return JsonConvert.DeserializeObject<Parent>(json);
+        }
+
+        public async Task<Parent> LoginParentAsync(string email, string password)
+        {
+            string json = await RequestAsync($"Parents/login?email={email}&password={password}", "POST");
+
+            return JsonConvert.DeserializeObject<Parent>(json);
+        }
+
+        public async Task<Parent> RegisterParentAsync(string email, string password)
+        {
+            var registerData = new
+            {
+                email,
+                password,
+                name = ""
+            };
+
+            string json = await RequestAsync($"Parents", "POST", registerData);
+
+            return JsonConvert.DeserializeObject<Parent>(json);
+        }
+
+        public async Task<Parent> UpdateParentAsync(int id, object dataUpdate)
+        {
+            await RequestAsync($"Parents/{id}", "PUT", dataUpdate);
+
+            return await GetParentAsync(id);
+        }
+    }
+}

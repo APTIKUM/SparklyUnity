@@ -17,6 +17,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ParentRegisterScene.unity
     guid: 414d0a431abc15e4fa70d26edacf2ae9
+  - enabled: 1
+    path: Assets/Scenes/ParentProfileScene.unity
+    guid: 69a9233e85876c24caf7e281dd611273
+  - enabled: 1
+    path: Assets/Scenes/ParentSettingsScene.unity
+    guid: 904ebe3bf3dcedc409066ddf29f035e8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
