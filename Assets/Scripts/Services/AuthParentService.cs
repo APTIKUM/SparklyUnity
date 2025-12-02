@@ -50,7 +50,7 @@ namespace Assets.Scripts.Services
             }
         }
 
-        public async Task<Parent> LoginAsync(string email,string password)
+        public async Task<Parent> LoginAsync(string email, string password)
         {
             try
             {

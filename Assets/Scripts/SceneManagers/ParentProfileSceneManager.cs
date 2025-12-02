@@ -33,8 +33,7 @@ public class ParentProfileSceneManager : MonoBehaviour
         {
             NameInputField.text = AuthParentService.Instance.CurrentParent.Name;
 
-            NameInputField.onEndEdit.AddListener(async value =>
-                await AuthParentService.Instance.UpdateCurrentParent(new { name = value }));
+            NameInputField.onEndEdit.AddListener(OnNameInputDeselect);
 
             NameInputField.onDeselect.AddListener(OnNameInputDeselect);
         }
@@ -58,5 +57,7 @@ public class ParentProfileSceneManager : MonoBehaviour
             ExitButton.onClick.AddListener(SceneLoader.GoToWelcomeScene);
         }
     }
+
+    
 
 }

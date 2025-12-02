@@ -127,9 +127,14 @@ namespace Assets.Scripts.Services
 
         public async Task<Parent> UpdateParentAsync(int id, object dataUpdate)
         {
-            await RequestAsync($"Parents/{id}", "PUT", dataUpdate);
+            string json =  await RequestAsync($"Parents/{id}", "PUT", dataUpdate);
 
-            return await GetParentAsync(id);
+            return JsonConvert.DeserializeObject<Parent>(json);
+        }
+
+        public async void Changepassword(int id, string currentPassword, string newPassword)
+        {
+            await RequestAsync($"Parents/{id}?currentPassword={currentPassword}&newPassword={newPassword}", "PATCH");
         }
     }
 }
