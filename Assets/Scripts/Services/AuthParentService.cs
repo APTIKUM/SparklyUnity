@@ -134,18 +134,28 @@ namespace Assets.Scripts.Services
             }
         }
 
+        public async Task<Kid> CreateKidAsync()
+        {
+            try
+            {
+                var newKid = await ApiService.Instance.CreateKidAsync(CurrentParent.Id);
+                Kids.Add(newKid);
+
+                return newKid;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Failed to create kid: {ex.Message}");
+                throw new Exception($"Failed to create kid: {ex.Message}");
+            }
+        }
 
         public async Task<bool> DeleteSelectedKidAsync()
         {
-            if (await AuthKidService.Instance.DeleteKidAsync(Instance.SelectedKid.Id))
+            if (await AuthKidService.Instance.DeleteKidAsync(SelectedKid.Id))
             {
-                var kidDeleted = Kids.FirstOrDefault(k => k.Id == Instance.SelectedKid.Id);
-
-                if (kidDeleted != null) 
-                {
-                    Kids.Remove(kidDeleted);
-                }
-
+                Kids.Remove(SelectedKid);
+                SelectedKid = null;
                 return true;
             }
 
@@ -154,7 +164,15 @@ namespace Assets.Scripts.Services
 
         public async Task<Kid> UpdateSelectedKid(object dataUpdate)
         {
-            return await AuthKidService.Instance.UpdateKidAsync(Instance.SelectedKid.Id, dataUpdate);
+            SelectedKid = await AuthKidService.Instance.UpdateKidAsync(SelectedKid.Id, dataUpdate);
+
+            int index = Kids.FindIndex(k => k.Id == SelectedKid.Id);
+            if (index >= 0)
+            {
+                Kids[index] = SelectedKid;
+            }
+
+            return SelectedKid;
         }
 
 

@@ -1198,6 +1198,7 @@ MonoBehaviour:
   _kidMiniProfileButtonPrefab: {fileID: 1502441368644879271, guid: 51049249abcc70e408b1b5e685bafe95, type: 3}
   _contentParent: {fileID: 1655576918}
   _goBackButton: {fileID: 1907484821}
+  _addKidButton: {fileID: 1799144359}
 --- !u!4 &1791081558
 Transform:
   m_ObjectHideFlags: 0

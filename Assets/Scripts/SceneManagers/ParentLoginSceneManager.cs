@@ -49,7 +49,9 @@ public class ParentLoginSceneManager : MonoBehaviour
         if (string.IsNullOrEmpty(EmailInputField.text) 
             || string.IsNullOrEmpty(PasswordInputField.text))
         {
-            return;
+            EmailInputField.text = "localhost@example.com";
+            PasswordInputField.text = "string";
+            //return;
         }
 
         LoginButton.interactable = false;

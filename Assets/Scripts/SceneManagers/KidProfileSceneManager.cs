@@ -44,7 +44,7 @@ public class KidProfileSceneManager : MonoBehaviour
         {
             Debug.Log("update start");
 
-            await AuthParentService.Instance.UpdateSelectedKid(new {name , value });    
+            await AuthParentService.Instance.UpdateSelectedKid(new {name = value });    
         }
 
     }

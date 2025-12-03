@@ -15,13 +15,28 @@ namespace Assets.Scripts.Prefabs
         [SerializeField]
         private TextMeshProUGUI _nameText;
 
-        public Kid Kid { get; private set; } 
+        private Image _buttonBackground;
+
+        private Color _backgroundColor = new (243f / 255f, 239f / 255f, 255f / 255f);
+
+        public Kid Kid { get; private set; }
+
+        void Awake()
+        {
+            _buttonBackground = GetComponent<Image>();
+        }
 
         public void Initialize(Kid kid)
         {
             Kid = kid;
-            //if (_avatarImage != null) _avatarImage.sprite = kid;
+            
             if (_nameText != null) _nameText.text = Kid.Name;
+
+            if (_buttonBackground != null)
+            {
+                //_buttonBackground.color = ColorHasher.GetHashedColor(Kid.Id, _buttonBackground.color);
+                _buttonBackground.color = ColorHasher.GetHashedColorDifferent(Kid.Id, _buttonBackground.color);
+            }
         }
 
         public void OnItemClicked()

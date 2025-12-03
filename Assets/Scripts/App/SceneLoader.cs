@@ -23,6 +23,12 @@ namespace Assets.Scripts.App
         public static void GoToWelcomeScene() =>
             GoToScene("WelcomeScene");
 
+        public static void GoToParentStatsScene() =>
+            GoToScene("ParentStatsScene");
+
+        public static void GoToParentTasksScene() =>
+            GoToScene("ParentTasksScene");
+
         public static void GoToParentSettingsScene() =>
             GoToScene("ParentSettingsScene");
 

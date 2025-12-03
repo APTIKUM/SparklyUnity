@@ -165,9 +165,16 @@ namespace Assets.Scripts.Services
             return new List<Kid>();
         }
 
-        public async void ChangePassword(int id, string currentPassword, string newPassword)
+        public async void ChangePasswordAsync(int id, string currentPassword, string newPassword)
         {
             await RequestAsync($"Parents/{id}?currentPassword={currentPassword}&newPassword={newPassword}", "PATCH");
+        }
+
+        public async Task<Kid> CreateKidAsync(int parentId)
+        {
+            var json = await RequestAsync($"Kids/{parentId}", "POST");
+
+            return JsonConvert.DeserializeObject<Kid>(json);
         }
     }
 }

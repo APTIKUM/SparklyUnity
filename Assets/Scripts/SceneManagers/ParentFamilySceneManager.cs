@@ -12,11 +12,11 @@ namespace Assets.Scripts.SceneManagers
         [SerializeField] private GameObject _kidMiniProfileButtonPrefab; 
         [SerializeField] private Transform _contentParent;
         [SerializeField] private Button _goBackButton;
+        [SerializeField] private Button _addKidButton;
 
         private void Awake()
         {
             SetupButtons();
-            ClearContent();
             CreateKidMiniProfileButtons();
         }
 
@@ -26,11 +26,22 @@ namespace Assets.Scripts.SceneManagers
             {
                 _goBackButton.onClick.AddListener(SceneLoader.GoBack);
             }
+
+            if (_addKidButton != null)
+            {
+                _addKidButton.onClick.AddListener(OnAddKidButtonClick);
+            }
         }
 
-        void CreateKidMiniProfileButtons()
+        private async void OnAddKidButtonClick()
         {
+            await AuthParentService.Instance.CreateKidAsync();
+            CreateKidMiniProfileButtons();
+        }
 
+        private void CreateKidMiniProfileButtons()
+        {
+            ClearContent();
             foreach (var kid in AuthParentService.Instance.Kids)
             {
                 GameObject newKidButton = Instantiate(_kidMiniProfileButtonPrefab, _contentParent);
@@ -42,7 +53,7 @@ namespace Assets.Scripts.SceneManagers
             }
         }
 
-        void ClearContent()
+        private void ClearContent()
         {
             foreach (Transform child in _contentParent)
             {
@@ -50,5 +61,6 @@ namespace Assets.Scripts.SceneManagers
             }
         }
 
+        
     }
 }
