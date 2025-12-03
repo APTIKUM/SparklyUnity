@@ -1,4 +1,6 @@
-﻿using Assets.Scripts.Models;
+﻿using Assets.Scripts.App;
+using Assets.Scripts.Models;
+using Assets.Scripts.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +27,8 @@ namespace Assets.Scripts.Prefabs
         public void OnItemClicked()
         {
             Debug.Log($"Клик по : {_nameText.text}");
+            AuthParentService.Instance.SelectedKid = Kid;
+            SceneLoader.GoToKidProfileScene();
         }
 
 

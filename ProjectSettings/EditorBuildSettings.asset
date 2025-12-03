@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ParentFamilyScene.unity
     guid: caabf0a76664ae74caa3bee27d29a355
+  - enabled: 1
+    path: Assets/Scenes/KidProfileScene.unity
+    guid: 7feebffc39b7216409ed8fbed1f1f466
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

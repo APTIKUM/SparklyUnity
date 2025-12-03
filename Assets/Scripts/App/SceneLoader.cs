@@ -29,6 +29,9 @@ namespace Assets.Scripts.App
         public static void GoToParentProfileScene() =>
             GoToScene("ParentProfileScene");
 
+        public static void GoToKidProfileScene() =>
+            GoToScene("KidProfileScene");
+
         public static void GoToScene(string sceneName)
         {
             _route.Push(sceneName);
@@ -48,6 +51,11 @@ namespace Assets.Scripts.App
             {
                 SceneManager.LoadScene(sceneName);
                 Debug.Log($"Go to {sceneName} scene");
+            }
+            else
+            {
+                Debug.Log($"Error no scene! redirect to WelcomePage!");
+                GoToWelcomeScene();
             }
         }
     }

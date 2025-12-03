@@ -24,7 +24,7 @@ namespace Assets.Scripts.SceneManagers
         {
             if (_goBackButton != null)
             {
-                _goBackButton.onClick.AddListener(SceneLoader.GoToParentSettingsScene);
+                _goBackButton.onClick.AddListener(SceneLoader.GoBack);
             }
         }
 

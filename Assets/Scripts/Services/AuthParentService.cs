@@ -1,8 +1,10 @@
 ﻿using Assets.Scripts.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
+using static UnityEngine.Rendering.DebugUI;
 
 namespace Assets.Scripts.Services
 {
@@ -12,7 +14,7 @@ namespace Assets.Scripts.Services
         public Parent CurrentParent { get; private set; }
         public bool IsAuthenticated => CurrentParent != null;
         public List<Kid> Kids { get; private set; }
-        public Kid SelectedKid {get; private set;}
+        public Kid SelectedKid {get; set;}
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static async Task Initialize()
@@ -132,6 +134,28 @@ namespace Assets.Scripts.Services
             }
         }
 
+
+        public async Task<bool> DeleteSelectedKidAsync()
+        {
+            if (await AuthKidService.Instance.DeleteKidAsync(Instance.SelectedKid.Id))
+            {
+                var kidDeleted = Kids.FirstOrDefault(k => k.Id == Instance.SelectedKid.Id);
+
+                if (kidDeleted != null) 
+                {
+                    Kids.Remove(kidDeleted);
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+
+        public async Task<Kid> UpdateSelectedKid(object dataUpdate)
+        {
+            return await AuthKidService.Instance.UpdateKidAsync(Instance.SelectedKid.Id, dataUpdate);
+        }
 
 
     }

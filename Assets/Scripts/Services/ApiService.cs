@@ -1,12 +1,11 @@
 ﻿using Assets.Scripts.Models;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
-using Newtonsoft.Json;
-using NUnit.Framework;
-using System.Collections.Generic;
 
 namespace Assets.Scripts.Services
 {
@@ -54,6 +53,26 @@ namespace Assets.Scripts.Services
             string json = await RequestAsync($"Kids/{kidId}", "GET");
 
             return JsonConvert.DeserializeObject<Kid>(json);
+        }
+
+        public async Task<Kid> UpdateKidAsync(string kidId, object dataUpdate) 
+        {
+            string json = await RequestAsync($"Kids/{kidId}", "PUT", dataUpdate);
+
+            return JsonConvert.DeserializeObject<Kid>(json);
+        }
+
+        public async Task<bool> DeleteKidAsync(string kidId)
+        {
+            try
+            {
+                var response = await RequestAsync($"Kids/{kidId}", "DELETE", acceptHeader: "*/*");
+                return string.IsNullOrEmpty(response);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private async Task<string> RequestAsync(string endpoint, string method, object data = null, string contentType = "application/json", string acceptHeader = "application/json")
@@ -146,7 +165,7 @@ namespace Assets.Scripts.Services
             return new List<Kid>();
         }
 
-        public async void Changepassword(int id, string currentPassword, string newPassword)
+        public async void ChangePassword(int id, string currentPassword, string newPassword)
         {
             await RequestAsync($"Parents/{id}?currentPassword={currentPassword}&newPassword={newPassword}", "PATCH");
         }

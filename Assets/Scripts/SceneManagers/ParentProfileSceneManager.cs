@@ -41,15 +41,18 @@ public class ParentProfileSceneManager : MonoBehaviour
 
     private async void OnNameInputDeselect(string value)
     {
-        Debug.Log("update start");
-        await AuthParentService.Instance.UpdateCurrentParent(new { name = value });
+        if (value.Trim() != AuthParentService.Instance.CurrentParent?.Name)
+        {
+            Debug.Log("update start");
+            await AuthParentService.Instance.UpdateCurrentParent(new { name = value });
+        }
     }
 
     private void SetupButtons()
     {
         if (GoBackButton != null)
         {
-            GoBackButton.onClick.AddListener(SceneLoader.GoToParentSettingsScene);
+            GoBackButton.onClick.AddListener(SceneLoader.GoBack);
         }
 
         if (ExitButton != null)
