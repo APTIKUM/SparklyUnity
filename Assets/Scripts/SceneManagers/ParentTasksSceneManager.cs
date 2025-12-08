@@ -15,14 +15,14 @@ public class ParentTasksSceneManager : MonoBehaviour
     [SerializeField] private Image _placeholderImage;
 
     private DateTime _date = DateTime.Now;
-
+ 
     private void Awake()
     {
         SetupDropdown();
         SetupKidData();
     }
 
-    private void SetEnabledPlaceholder(bool turn)
+    private void SetPlaceholder(bool turn)
     {
         _placeholderImage.gameObject.SetActive(turn);
     }
@@ -45,11 +45,11 @@ public class ParentTasksSceneManager : MonoBehaviour
 
         if (kidsNames == null || kidsNames.Count == 0)
         {
-            SetEnabledPlaceholder(true);
+            SetPlaceholder(true);
         }
         else
         {
-            SetEnabledPlaceholder(false);
+            SetPlaceholder(false);
             _kidDropdown.AddOptions(kidsNames);
         }
 
