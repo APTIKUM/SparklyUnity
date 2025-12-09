@@ -165,6 +165,52 @@ namespace Assets.Scripts.Services
             return new List<Kid>();
         }
 
+        public async Task<List<KidTask>> GetKidsTasksAsync(string kidId)
+        {
+            string json = await RequestAsync($"Kids/{kidId}/tasks", "GET");
+
+            if (!string.IsNullOrEmpty(json))
+            {
+                return JsonConvert.DeserializeObject<List<KidTask>>(json);
+            }
+
+            return new ();
+        }
+
+        public async Task<KidTask> CreateKidTaskAsync(string kidId, object dataKidTasks)
+        {
+            var json = await RequestAsync($"KidTasks/{kidId}", "POST", dataKidTasks);
+
+            return JsonConvert.DeserializeObject<KidTask>(json);
+        }
+
+        public async Task<KidTask> UpdateKidTaskAsync(int taskId, object dataUpdate)
+        {
+            var json = await RequestAsync($"KidTasks/{taskId}", "PUT", dataUpdate);
+
+            return JsonConvert.DeserializeObject<KidTask>(json);
+        }
+
+        public async Task<KidTask> CompleteKidTaskAsync(int taskId, bool isSetCompleted, DateTime dateTime)
+        {
+            var json = await RequestAsync($"KidTasks/{taskId}/complete?isSetCompleted={isSetCompleted}&dateOnly={dateTime}", "PUT");
+
+            return JsonConvert.DeserializeObject<KidTask>(json);
+        }
+
+        public async Task<bool> DeleteKidTaskAsync(int taskId)
+        {
+            try
+            {
+                var response = await RequestAsync($"KidTasks/{taskId}", "DELETE", acceptHeader: "*/*");
+                return string.IsNullOrEmpty(response);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public async void ChangePasswordAsync(int id, string currentPassword, string newPassword)
         {
             await RequestAsync($"Parents/{id}?currentPassword={currentPassword}&newPassword={newPassword}", "PATCH");
@@ -176,5 +222,7 @@ namespace Assets.Scripts.Services
 
             return JsonConvert.DeserializeObject<Kid>(json);
         }
+
+
     }
 }

@@ -22,7 +22,7 @@ public class KidProfileSceneManager : MonoBehaviour
     {
         if (CodeText != null)
         {
-            CodeText.text = AuthParentService.Instance.SelectedKid?.Id;
+            CodeText.text = ParentService.Instance.SelectedKid?.Id;
         }
     }
 
@@ -30,7 +30,7 @@ public class KidProfileSceneManager : MonoBehaviour
     {
         if (NameInputField != null)
         {
-            NameInputField.text = AuthParentService.Instance.SelectedKid?.Name;
+            NameInputField.text = ParentService.Instance.SelectedKid?.Name;
 
             NameInputField.onEndEdit.AddListener(OnNameInputDeselect);
 
@@ -40,11 +40,11 @@ public class KidProfileSceneManager : MonoBehaviour
 
     private async void OnNameInputDeselect(string value)
     {
-        if (value.Trim() != AuthParentService.Instance.SelectedKid?.Name)
+        if (value.Trim() != ParentService.Instance.SelectedKid?.Name)
         {
             Debug.Log("update start");
 
-            await AuthParentService.Instance.UpdateSelectedKid(new {name = value });    
+            await ParentService.Instance.UpdateSelectedKid(new {name = value });    
         }
 
     }
@@ -65,7 +65,7 @@ public class KidProfileSceneManager : MonoBehaviour
     private async void DeleteKid()
     {
         
-        if (await AuthParentService.Instance.DeleteSelectedKidAsync())
+        if (await ParentService.Instance.DeleteSelectedKidAsync())
         {
             Debug.Log("Deleted kid");
 

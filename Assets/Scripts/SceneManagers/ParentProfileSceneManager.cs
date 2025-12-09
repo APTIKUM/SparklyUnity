@@ -23,7 +23,7 @@ public class ParentProfileSceneManager : MonoBehaviour
     {
         if (EmailText != null)
         {
-            EmailText.text = AuthParentService.Instance.CurrentParent.Email;
+            EmailText.text = ParentService.Instance.CurrentParent.Email;
         }
     }
 
@@ -31,7 +31,7 @@ public class ParentProfileSceneManager : MonoBehaviour
     {
         if (NameInputField != null)
         {
-            NameInputField.text = AuthParentService.Instance.CurrentParent.Name;
+            NameInputField.text = ParentService.Instance.CurrentParent.Name;
 
             NameInputField.onEndEdit.AddListener(OnNameInputDeselect);
 
@@ -41,10 +41,10 @@ public class ParentProfileSceneManager : MonoBehaviour
 
     private async void OnNameInputDeselect(string value)
     {
-        if (value.Trim() != AuthParentService.Instance.CurrentParent?.Name)
+        if (value.Trim() != ParentService.Instance.CurrentParent?.Name)
         {
             Debug.Log("update start");
-            await AuthParentService.Instance.UpdateCurrentParent(new { name = value });
+            await ParentService.Instance.UpdateCurrentParent(new { name = value });
         }
     }
 

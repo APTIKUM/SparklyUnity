@@ -42,7 +42,7 @@ namespace Assets.Scripts.Prefabs
         public void OnItemClicked()
         {
             Debug.Log($"Клик по : {_nameText.text}");
-            AuthParentService.Instance.SelectedKid = Kid;
+            ParentService.Instance.SelectedKid = Kid;
             SceneLoader.GoToKidProfileScene();
         }
 

@@ -1,9 +1,12 @@
+using Assets.Scripts.Models;
+using Assets.Scripts.Prefabs;
 using Assets.Scripts.SceneManagers;
 using Assets.Scripts.Services;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,16 +20,18 @@ public class ParentTasksSceneManager : MonoBehaviour
     [SerializeField] private Button _buttonPrevWeek;
     [SerializeField] private Button _buttonNextWeek;
     [SerializeField] private TMP_Text _textDay;
+    [SerializeField] private Transform _contentTasks;
+    [SerializeField] private GameObject _taskButtonPrefab;
 
     private List<DayTogglePrefab> _dayTogglePrefabs;
 
     private DateTime _date;
-    public DateTime Date
+    public DateTime SelectedDate
     {
         get => _date;
         set
         {
-            if (value < AuthParentService.Instance.CurrentParent.RegistrationDate)
+            if (value < ParentService.Instance.CurrentParent.RegistrationDate)
             {
                 return;
             }
@@ -34,7 +39,8 @@ public class ParentTasksSceneManager : MonoBehaviour
             _date = value;
 
             _textDay.text = _date.ToString("d MMMM", CultureInfo.GetCultureInfo("ru-RU"));
-
+            
+            SetupTasks();
             SetupDayToggleByDate();
         }
     }
@@ -44,9 +50,40 @@ public class ParentTasksSceneManager : MonoBehaviour
         SetupDropdown();
         SetupKidData();
         SetupToggleDayPanel();
-        Date = DateTime.Now;
-        SetupDayToggleByDate();
+        SelectedDate = DateTime.Now.Date;
         SetupWeekButtons();
+    }
+
+    private List<KidTask> GetCurrentDateTasks()
+    {
+        return KidService.Instance.CurrentKid.Tasks
+            .Where(t => t.IsRepetitive
+                        ? t.RepeatDays.Contains(SelectedDate.DayOfWeek) && t.TimeStart.Date <= SelectedDate.Date
+                        : t.TimeStart.Date == SelectedDate.Date)
+            .ToList();
+    }
+
+    private void SetupTasks()
+    {
+        ClearContent();
+
+        foreach (var task in GetCurrentDateTasks())
+        {
+            GameObject newKidButton = Instantiate(_taskButtonPrefab, _contentTasks);
+
+            if (newKidButton.TryGetComponent<TaskButtonPrefab>(out var taskButtonItem))
+            {
+                taskButtonItem.Initialize(task, SelectedDate);
+            }
+        }
+    }
+
+    private void ClearContent()
+    {
+        foreach (Transform child in _contentTasks)
+        {
+            Destroy(child.gameObject);
+        }
     }
 
     private void SetupWeekButtons()
@@ -56,8 +93,8 @@ public class ParentTasksSceneManager : MonoBehaviour
             _buttonPrevWeek.onClick.AddListener(
                 () =>
                 {
-                    Debug.Log($"prev! {Date} {Date.AddDays(-7)}");
-                    Date = Date.AddDays(-7);
+                    Debug.Log($"prev! {SelectedDate} {SelectedDate.AddDays(-7)}");
+                    SelectedDate = SelectedDate.AddDays(-7);
                 });
         }
 
@@ -65,8 +102,8 @@ public class ParentTasksSceneManager : MonoBehaviour
         {
             _buttonNextWeek.onClick.AddListener(() =>
             {
-                Debug.Log($"next! {Date} {Date.AddDays(7)}");
-                Date = Date.AddDays(7);
+                Debug.Log($"next! {SelectedDate} {SelectedDate.AddDays(7)}");
+                SelectedDate = SelectedDate.AddDays(7);
             }); // + 7 days = next week
         }
     }
@@ -92,7 +129,7 @@ public class ParentTasksSceneManager : MonoBehaviour
 
     private void SetupDayToggleByDate()
     {
-        var date = Date;
+        var date = SelectedDate;
 
         while (date.DayOfWeek != DayOfWeek.Monday)
         {
@@ -103,7 +140,7 @@ public class ParentTasksSceneManager : MonoBehaviour
         {
             if (dayTogglePrefab.TryGetComponent<Toggle>(out var toggleComponent))
             {
-                toggleComponent.isOn = date == Date;
+                toggleComponent.isOn = date == SelectedDate;
             }
 
             dayTogglePrefab.Date = date;
@@ -115,7 +152,7 @@ public class ParentTasksSceneManager : MonoBehaviour
     {
         if (isOn)
         {
-            Date = dayTogglePrefab.Date;
+            SelectedDate = dayTogglePrefab.Date;
             OnDaySelected(dayTogglePrefab);
         }
     }
@@ -123,16 +160,16 @@ public class ParentTasksSceneManager : MonoBehaviour
     private void OnDaySelected(DayTogglePrefab selectedDayToggle)
     {
         Debug.Log($"Выбран день: {selectedDayToggle.Date}");
-        
+
     }
 
     private void SetupKidData()
     {
-        if (AuthParentService.Instance.SelectedKid != null)
+        if (ParentService.Instance.SelectedKid != null)
         {
             if (_kidBalanceText != null)
             {
-                _kidBalanceText.text = AuthParentService.Instance.SelectedKid.GameBalance.ToString();
+                _kidBalanceText.text = ParentService.Instance.SelectedKid.GameBalance.ToString();
             }
         }
     }
@@ -140,20 +177,33 @@ public class ParentTasksSceneManager : MonoBehaviour
     private void SetupDropdown()
     {
         _kidDropdown.ClearOptions();
-        var kidsNames = AuthParentService.Instance.Kids?.Select(k => k.Name).ToList();
+        var kidsNames = ParentService.Instance.Kids?.Select(k => k.Name).ToList();
 
         _kidDropdown.AddOptions(kidsNames);
-        
-        _kidDropdown.onValueChanged.AddListener(OnKidChanged);
+
+        _kidDropdown.onValueChanged.AddListener(OnKidChangedAsync);
     }
 
-    private void OnKidChanged(int indexKid)
+    private async void OnKidChangedAsync(int indexKid)
     {
-        AuthParentService.Instance.SelectedKid = AuthParentService.Instance.Kids[indexKid];
-        Debug.Log(AuthParentService.Instance.SelectedKid.Name);
+        ParentService.Instance.SelectedKid = ParentService.Instance.Kids[indexKid];
+        Debug.Log(ParentService.Instance.SelectedKid.Name);
+
+        await UpdateKidTasksAsync();
+
         SetupKidData();
     }
 
+    private async Task UpdateKidTasksAsync()
+    {
+        if (ParentService.Instance.SelectedKid != null)
+        {
+            await KidService.Instance.LoadKidTasksToCurrentKidAsync();
 
-
+            foreach (var task in ParentService.Instance.SelectedKid.Tasks)
+            {
+                Debug.Log($"{task.Title} {task.Id} {task.KidId}");
+            }
+        }
+    }
 }

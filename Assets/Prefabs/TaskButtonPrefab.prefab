@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4859377488527669883}
   - component: {fileID: 6592642748021622358}
   m_Layer: 5
-  m_Name: TaskNameText (TMP)
+  m_Name: TaskTitleText (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -202,7 +202,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2ba3aebfc8318ee46aa645adace7e32a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e911bbdfc5efc3d499dd4fd2b51b17a9, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -574,6 +574,7 @@ GameObject:
   - component: {fileID: 4176304360756557827}
   - component: {fileID: 6450821854162352747}
   - component: {fileID: 8573869320111825220}
+  - component: {fileID: 804964936116567184}
   m_Layer: 5
   m_Name: TaskButtonPrefab
   m_TagString: Untagged
@@ -711,6 +712,23 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &804964936116567184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5027193674155069629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a95fb1f8b0cf80e4dbd3fa9df58c01ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TaskButtonPrefab
+  _image: {fileID: 3767343581780364610}
+  _title: {fileID: 6592642748021622358}
+  _time: {fileID: 6231591872000905788}
+  _price: {fileID: 260539127945800470}
+  _toggle: {fileID: 3788406303814583941}
 --- !u!1 &6548708591512468865
 GameObject:
   m_ObjectHideFlags: 0

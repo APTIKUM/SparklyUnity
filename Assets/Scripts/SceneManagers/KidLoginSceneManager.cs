@@ -103,7 +103,7 @@ namespace Assets.Scripts.SceneManagers
 
             try
             {
-                Kid kid = await AuthKidService.Instance.LoginAsync(_currentCode);
+                Kid kid = await KidService.Instance.LoginAsync(_currentCode);
                 Debug.Log($"Успешный вход: {kid.Name}");
             }
             catch (System.Exception ex)

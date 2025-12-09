@@ -34,7 +34,7 @@ public static class ColorHasher
 
     public static Color GetHashedColorDifferent(string input, Color baseColor)
     {
-        
+        if (string.IsNullOrEmpty(input)) return baseColor;
 
         int hash = 0;
         foreach (char c in input)

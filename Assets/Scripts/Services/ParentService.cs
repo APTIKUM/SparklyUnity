@@ -4,25 +4,34 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
-using static UnityEngine.Rendering.DebugUI;
 
 namespace Assets.Scripts.Services
 {
-    public class AuthParentService : MonoBehaviour
+    public class ParentService : MonoBehaviour
     {
-        public static AuthParentService Instance { get; set; }
+        public static ParentService Instance { get; set; }
         public Parent CurrentParent { get; private set; }
         public bool IsAuthenticated => CurrentParent != null;
         public List<Kid> Kids { get; private set; }
-        public Kid SelectedKid {get; set;}
+        public Kid SelectedKid 
+        {
+            get
+            {
+                return KidService.Instance.CurrentKid;
+            } 
+            set
+            {
+                KidService.Instance.CurrentKid = value;
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static async Task Initialize()
         {
             if (Instance == null)
             {
-                var obj = new GameObject("AuthParentService");
-                Instance = obj.AddComponent<AuthParentService>();
+                var obj = new GameObject("ParentService");
+                Instance = obj.AddComponent<ParentService>();
                 DontDestroyOnLoad(obj);
 
                 Instance.CurrentParent = await ApiService.Instance.GetParentAsync(4);
@@ -103,7 +112,8 @@ namespace Assets.Scripts.Services
             try
             {
                 Kids = await ApiService.Instance.GetParentsKidsAsync(CurrentParent.Id);
-
+                SelectedKid = Kids.FirstOrDefault();
+                await KidService.Instance.LoadKidTasksToCurrentKidAsync();
                 return Kids;
             }
             catch(Exception ex)
@@ -152,7 +162,7 @@ namespace Assets.Scripts.Services
 
         public async Task<bool> DeleteSelectedKidAsync()
         {
-            if (await AuthKidService.Instance.DeleteKidAsync(SelectedKid.Id))
+            if (await KidService.Instance.DeleteKidAsync(SelectedKid.Id))
             {
                 Kids.Remove(SelectedKid);
                 SelectedKid = null;
@@ -164,7 +174,7 @@ namespace Assets.Scripts.Services
 
         public async Task<Kid> UpdateSelectedKid(object dataUpdate)
         {
-            SelectedKid = await AuthKidService.Instance.UpdateKidAsync(SelectedKid.Id, dataUpdate);
+            SelectedKid = await KidService.Instance.UpdateKidAsync(SelectedKid.Id, dataUpdate);
 
             int index = Kids.FindIndex(k => k.Id == SelectedKid.Id);
             if (index >= 0)

@@ -58,7 +58,7 @@ public class ParentLoginSceneManager : MonoBehaviour
 
         try
         {
-            Parent parent = await AuthParentService.Instance.LoginAsync(EmailInputField.text, PasswordInputField.text);
+            Parent parent = await ParentService.Instance.LoginAsync(EmailInputField.text, PasswordInputField.text);
 
             SceneLoader.GoToParentSettingsScene();
             Debug.Log($"Успешный вход: {parent.Id}");

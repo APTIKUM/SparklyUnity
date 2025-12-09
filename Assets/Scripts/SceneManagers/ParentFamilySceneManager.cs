@@ -35,14 +35,14 @@ namespace Assets.Scripts.SceneManagers
 
         private async void OnAddKidButtonClick()
         {
-            await AuthParentService.Instance.CreateKidAsync();
+            await ParentService.Instance.CreateKidAsync();
             CreateKidMiniProfileButtons();
         }
 
         private void CreateKidMiniProfileButtons()
         {
             ClearContent();
-            foreach (var kid in AuthParentService.Instance.Kids)
+            foreach (var kid in ParentService.Instance.Kids)
             {
                 GameObject newKidButton = Instantiate(_kidMiniProfileButtonPrefab, _contentParent);
                 

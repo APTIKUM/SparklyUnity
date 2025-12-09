@@ -57,7 +57,7 @@ public class ParentRegisterSceneManager : MonoBehaviour
 
         try
         {
-            Parent parent = await AuthParentService.Instance.RegisterParent(EmailInputField.text, PasswordInputField.text);
+            Parent parent = await ParentService.Instance.RegisterParent(EmailInputField.text, PasswordInputField.text);
             SceneLoader.GoToParentSettingsScene();
             Debug.Log($"Успешная регистрация: {parent.Id}");
         }

@@ -1,15 +1,15 @@
 ﻿using Assets.Scripts.Models;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Assets.Scripts.Services
 {
-    public class AuthKidService : MonoBehaviour
+    public class KidService : MonoBehaviour
     {
-        public static AuthKidService Instance { get; set; }
-        public Kid CurrentKid { get; private set; }
+        public static KidService Instance { get; set; }
+        public Kid CurrentKid { get; set; }
         public bool IsAuthenticated => CurrentKid != null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -17,8 +17,8 @@ namespace Assets.Scripts.Services
         {
             if (Instance == null)
             {
-                var obj = new GameObject("AuthKidService");
-                Instance = obj.AddComponent<AuthKidService>();
+                var obj = new GameObject("KidService");
+                Instance = obj.AddComponent<KidService>();
                 DontDestroyOnLoad(obj);
             }
         }
@@ -113,6 +113,39 @@ namespace Assets.Scripts.Services
         public async Task<Kid> UpdateCurrentKidAsync(object dataUpdate)
         {
             return await UpdateKidAsync(CurrentKid.Id, dataUpdate);
+        }
+
+        public async Task<List<KidTask>> GetKidTasksAsync(string kidId)
+        {
+            try
+            {
+                var tasks = await ApiService.Instance.GetKidsTasksAsync(kidId);
+
+                return tasks;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Get Kids Tasks failed: {ex.Message}");
+                throw new Exception($"Get Kids Tasks failed: {ex.Message}");
+            }
+        }
+
+        public async Task<List<KidTask>> LoadKidTasksToKidAsync(Kid kid)
+        {
+            try
+            {
+                kid.Tasks = await GetKidTasksAsync(kid.Id);
+                return kid.Tasks;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"LoadKidTasksToKidAsync failed {ex.Message}");
+            }
+        }
+
+        public async Task<List<KidTask>> LoadKidTasksToCurrentKidAsync()
+        {
+            return await LoadKidTasksToKidAsync(CurrentKid);
         }
     }
 }

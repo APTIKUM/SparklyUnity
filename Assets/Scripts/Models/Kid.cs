@@ -13,7 +13,6 @@ namespace Assets.Scripts.Models
 
         public string AvatarUrl { get; set; }
 
-        [NonSerialized]
-        public List<KidTask> Tasks = new();
+        public List<KidTask> Tasks { get; set; } = new();
     }
 }
