@@ -190,7 +190,7 @@ public class ParentTasksSceneManager : MonoBehaviour
         Debug.Log(ParentService.Instance.SelectedKid.Name);
 
         await UpdateKidTasksAsync();
-
+        SetupTasks();
         SetupKidData();
     }
 

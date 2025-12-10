@@ -25,15 +25,10 @@ public class TaskButtonPrefab : MonoBehaviour
         if (task.TimeStart.Hour != 0 || task.TimeStart.Minute != 0)
         {
             _time.text = task.TimeStart.ToString("HH:mm");
-        }
-        else
-        {
-            _time.text = string.Empty;
-        }
-
-        if (task.TimeEnd != null)
-        {
-            _time.text += $" - {((DateTime)task.TimeEnd).ToString("HH:mm")}";
+            if (task.TimeEnd != null)
+            {
+                _time.text += $" - {(DateTime)task.TimeEnd:HH:mm}";
+            }
         }
 
         if (TryGetComponent<Image>(out var _buttonBackground))
