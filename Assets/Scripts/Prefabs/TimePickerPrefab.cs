@@ -7,6 +7,8 @@ public class TimePickerPrefab : MonoBehaviour
 {
     [SerializeField] private ScrollSnap _hoursScrollSnap;
     [SerializeField] private ScrollSnap _minutesScrollSnap;
+    public int Hour => _hoursScrollSnap.CurrentPage();
+    public int Minute => _minutesScrollSnap.CurrentPage();
 
     public void SetTime(DateTime time)
     {
@@ -18,4 +20,6 @@ public class TimePickerPrefab : MonoBehaviour
         _hoursScrollSnap.ChangePage(math.clamp(hour, 0, 23));
         _minutesScrollSnap.ChangePage(math.clamp(minute, 0, 59));
     }
+
+
 }

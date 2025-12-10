@@ -1,6 +1,8 @@
 using Assets.Scripts.Models;
 using Assets.Scripts.Services;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using Unity.Mathematics;
 using Unity.VisualScripting;
@@ -23,7 +25,8 @@ public class EditTaskPanel : MonoBehaviour
     [SerializeField] private Button _deleteButton;
     [SerializeField] private ParentTasksSceneManager _parentTasksSceneManager;
 
-    private List<Image> _images = new();
+    private List<string> _imageSpriteNames = new();
+    private List<Toggle> _toggleDaysOfWeek = new();
 
     private KidTask _task => KidTaskService.Instance.CurrentKidTask;
 
@@ -31,11 +34,27 @@ public class EditTaskPanel : MonoBehaviour
     {
         SetupButtons();
         SetupImageScrollSnap();
-
-        Toggle[] allToggles = _dayOfWeek.GetComponentsInChildren<Toggle>(true);
-
-        Debug.Log($"Найдено Toggle: {allToggles.Length}");
+        SetupDaysOfWeek();
     }
+
+    private void SetupDaysOfWeek()
+    {
+        _toggleDaysOfWeek = _dayOfWeek.GetComponentsInChildren<Toggle>(true).ToList();
+        _toggleDaysOfWeek.Insert(0, _toggleDaysOfWeek.Last());
+        _toggleDaysOfWeek.RemoveAt(7);
+
+        SetOffDaysOfWeek();
+    }
+
+    private void SetOffDaysOfWeek()
+    {
+        foreach (Toggle toggle in _toggleDaysOfWeek)
+        {
+            toggle.isOn = false;
+        }
+    }
+
+
 
     public void Open()
     {
@@ -51,13 +70,22 @@ public class EditTaskPanel : MonoBehaviour
     {
         if (_task != null)
         {
-            _imageScrollSnap.ChangePage(math.max(0, _images.FindIndex(i => i.sprite?.name == _task.ImageUrl)));
+            _imageScrollSnap.ChangePage(math.max(0, _imageSpriteNames.IndexOf(_task.ImageUrl)));
             _titleInputField.text = _task.Title;
             _descriptionInputField.text = _task.Description;
 
             _dateInputField.text = _task.IsRepetitive 
                 ? _parentTasksSceneManager.SelectedDate.ToString("dd.MM.yyyy")
                 : _task.TimeStart.Date.ToString("dd.MM.yyyy");
+
+            SetOffDaysOfWeek();
+            if (_task.IsRepetitive)
+            {
+                foreach (int day in _task.RepeatDays)
+                {
+                    _toggleDaysOfWeek[day].isOn = true;
+                }
+            }
 
 
             if (_task.TimeStart != null)
@@ -73,13 +101,48 @@ public class EditTaskPanel : MonoBehaviour
     {
         if (_confirmButton != null)
         {
-            _confirmButton.onClick.AddListener(Close);
+            _confirmButton.onClick.AddListener(UpdateTask);
         }
 
         if (_closeButton != null)
         {
             _closeButton.onClick.AddListener(Close);
         }
+    }
+
+    private async void UpdateTask()
+    {
+
+        //{
+        //  "title": "string",
+        //  "description": "string",
+        //  "price": 0,
+        //  "timeStart": "2025-12-10T21:20:26.515Z",
+        //  "isRepetitive": true,
+        //  "imageUrl": "string"
+        //}
+
+
+        var dataUpdate = new
+        {
+            title = _titleInputField.text,
+            description = _descriptionInputField.text,
+            price = int.Parse(_priceInputField.text),
+            imageUrl = _imageSpriteNames[_imageScrollSnap.CurrentPage()],
+            timeStart = _task.IsRepetitive 
+            ? new DateTime(_task.TimeStart.Year, _task.TimeStart.Month, _task.TimeStart.Day, _timePicker.Hour, _timePicker.Minute, 0)
+            : _task.TimeStart
+        };
+
+        var success = await KidTaskService.Instance.UpdateCurrentTaskAsync(dataUpdate) != null;
+
+
+        if (success)
+        {
+            await _parentTasksSceneManager.UpdateKidTasksAsync();
+            Close();
+        }
+
     }
 
     private void SetupImageScrollSnap()
@@ -90,17 +153,10 @@ public class EditTaskPanel : MonoBehaviour
             {
                 if (child.TryGetComponent<Image>(out var imageComponent))
                 {
-                    _images.Add(imageComponent);
+                    _imageSpriteNames.Add(imageComponent.sprite?.name);
                 }
             }
-
-            _imageScrollSnap.onPageChange += OnScrollSnapItemChange;
         }
     }
 
-    private void OnScrollSnapItemChange(int indexItem)
-    {
-
-        Debug.Log($"{_images[indexItem].sprite?.name}");
-    }
 }

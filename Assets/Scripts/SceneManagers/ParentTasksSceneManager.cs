@@ -202,11 +202,10 @@ public class ParentTasksSceneManager : MonoBehaviour
         Debug.Log(ParentService.Instance.SelectedKid.Name);
 
         await UpdateKidTasksAsync();
-        SetupTasks();
         SetupKidData();
     }
 
-    private async Task UpdateKidTasksAsync()
+    public async Task UpdateKidTasksAsync()
     {
         if (ParentService.Instance.SelectedKid != null)
         {
@@ -216,6 +215,8 @@ public class ParentTasksSceneManager : MonoBehaviour
             {
                 Debug.Log($"{task.Title} {task.Id} {task.KidId}");
             }
+
+            SetupTasks();
         }
     }
 }

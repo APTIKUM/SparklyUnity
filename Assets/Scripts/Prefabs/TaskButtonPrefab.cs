@@ -35,7 +35,7 @@ public class TaskButtonPrefab : MonoBehaviour
             }
         }
 
-        if (TryGetComponent<Image>(out var _buttonBackground))
+        if (TryGetComponent<Image>(out var _buttonBackground) && task.ImageUrl != "standart_task")
         {
             _buttonBackground.color = ColorHasher.GetHashedColorDifferent(task.ImageUrl, _buttonBackground.color);
         }
