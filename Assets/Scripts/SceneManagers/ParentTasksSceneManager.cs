@@ -19,9 +19,12 @@ public class ParentTasksSceneManager : MonoBehaviour
     [SerializeField] private ToggleGroup _toggleDayPanel;
     [SerializeField] private Button _buttonPrevWeek;
     [SerializeField] private Button _buttonNextWeek;
+    [SerializeField] private Button _buttonAddTask;
     [SerializeField] private TMP_Text _textDay;
     [SerializeField] private Transform _contentTasks;
     [SerializeField] private GameObject _taskButtonPrefab;
+    [SerializeField] private EditTaskPanel _editTaskPanel;
+
 
     private List<DayTogglePrefab> _dayTogglePrefabs;
 
@@ -29,7 +32,7 @@ public class ParentTasksSceneManager : MonoBehaviour
     public DateTime SelectedDate
     {
         get => _date;
-        set
+        private set
         {
             if (value < ParentService.Instance.CurrentParent.RegistrationDate)
             {
@@ -39,7 +42,7 @@ public class ParentTasksSceneManager : MonoBehaviour
             _date = value;
 
             _textDay.text = _date.ToString("d MMMM", CultureInfo.GetCultureInfo("ru-RU"));
-            
+
             SetupTasks();
             SetupDayToggleByDate();
         }
@@ -51,7 +54,7 @@ public class ParentTasksSceneManager : MonoBehaviour
         SetupKidData();
         SetupToggleDayPanel();
         SelectedDate = DateTime.Now.Date;
-        SetupWeekButtons();
+        SetupButtons();
     }
 
     private List<KidTask> GetCurrentDateTasks()
@@ -74,6 +77,7 @@ public class ParentTasksSceneManager : MonoBehaviour
             if (newKidButton.TryGetComponent<TaskButtonPrefab>(out var taskButtonItem))
             {
                 taskButtonItem.Initialize(task, SelectedDate);
+                taskButtonItem.OnTaskClicked += _editTaskPanel.Open;
             }
         }
     }
@@ -86,7 +90,7 @@ public class ParentTasksSceneManager : MonoBehaviour
         }
     }
 
-    private void SetupWeekButtons()
+    private void SetupButtons()
     {
         if (_buttonPrevWeek != null)
         {
@@ -105,6 +109,14 @@ public class ParentTasksSceneManager : MonoBehaviour
                 Debug.Log($"next! {SelectedDate} {SelectedDate.AddDays(7)}");
                 SelectedDate = SelectedDate.AddDays(7);
             }); // + 7 days = next week
+        }
+
+        if (_buttonAddTask != null)
+        {
+            _buttonAddTask.onClick.AddListener(() =>
+            {
+                _editTaskPanel.Open();
+            });
         }
     }
 

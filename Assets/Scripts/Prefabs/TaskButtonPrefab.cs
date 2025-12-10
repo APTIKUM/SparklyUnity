@@ -1,5 +1,6 @@
 using Assets.Scripts.App;
 using Assets.Scripts.Models;
+using Assets.Scripts.Services;
 using System;
 using System.Globalization;
 using TMPro;
@@ -13,6 +14,9 @@ public class TaskButtonPrefab : MonoBehaviour
     [SerializeField] TMP_Text _time;
     [SerializeField] TMP_Text _price;
     [SerializeField] Toggle _toggle;
+    private KidTask _task;
+
+    public event Action OnTaskClicked;
 
     public void Initialize(KidTask task, DateTime dateTime)
     {
@@ -35,12 +39,16 @@ public class TaskButtonPrefab : MonoBehaviour
         {
             _buttonBackground.color = ColorHasher.GetHashedColorDifferent(task.ImageUrl, _buttonBackground.color);
         }
+
+        _task = task;
     }
 
 
 
     public void OnItemClicked()
     {
-        Debug.Log($" лик по : {_title.text}");
+        KidTaskService.Instance.CurrentKidTask = _task;
+
+        OnTaskClicked?.Invoke();
     }
 }

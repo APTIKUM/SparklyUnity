@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7923258720205660652}
   - component: {fileID: 6671648679269528655}
   - component: {fileID: 9164404503098187743}
+  - component: {fileID: 3316251614237383018}
   m_Layer: 5
   m_Name: TimePickerPrefab
   m_TagString: Untagged
@@ -105,6 +106,20 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &3316251614237383018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 69026969893868418}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fd19ff98764e6f4d9d319fe90928ee8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimePickerPrefab
+  _hoursScrollSnap: {fileID: 8885827262352287886}
+  _minutesScrollSnap: {fileID: 1627552679073024378}
 --- !u!1 &493318216444261862
 GameObject:
   m_ObjectHideFlags: 0

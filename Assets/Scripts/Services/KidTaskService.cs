@@ -8,7 +8,7 @@ namespace Assets.Scripts.Services
     {
         public static KidTaskService Instance { get; private set; }
 
-        public KidTask CurrentKidTask { get; private set; }
+        public KidTask CurrentKidTask { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         public static void Initialize()
