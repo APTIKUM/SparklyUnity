@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 namespace Assets.Scripts.App
 {
-    internal static class SceneLoader
+    public static class SceneLoader
     {
         private static Stack<string> _route = new();
 
@@ -37,6 +37,14 @@ namespace Assets.Scripts.App
 
         public static void GoToKidProfileScene() =>
             GoToScene("KidProfileScene");
+
+        public static void GoToKidTasksScene() =>
+            GoToScene("KidTasksScene");
+        public static void GoToKidSettingsScene() =>
+            GoToScene("KidSettingsScene");
+
+        public static void GoToKidGamesScene() =>
+                GoToScene("KidGamesScene");
 
         public static void GoToScene(string sceneName)
         {

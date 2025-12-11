@@ -1,3 +1,4 @@
+using Assets.Scripts.App;
 using Assets.Scripts.Models;
 using Assets.Scripts.Services;
 using TMPro;
@@ -104,6 +105,9 @@ namespace Assets.Scripts.SceneManagers
             try
             {
                 Kid kid = await KidService.Instance.LoginAsync(_currentCode);
+
+                SceneLoader.GoToKidTasksScene();
+
                 Debug.Log($"Успешный вход: {kid.Name}");
             }
             catch (System.Exception ex)

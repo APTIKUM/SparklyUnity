@@ -1,6 +1,7 @@
 ﻿using Assets.Scripts.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -20,6 +21,9 @@ namespace Assets.Scripts.Services
                 var obj = new GameObject("KidService");
                 Instance = obj.AddComponent<KidService>();
                 DontDestroyOnLoad(obj);
+
+                //Instance.CurrentKid = ApiService.Instance.GetKidAsync("QNWAI").Result;
+
             }
         }
 
@@ -55,7 +59,15 @@ namespace Assets.Scripts.Services
             }
         }
 
-
+        public List<KidTask> GetCurrentKidTasksByDate(DateTime dateTime)
+        {
+            return Instance.CurrentKid.Tasks
+                .Where(t => t.IsRepetitive
+                            ? t.RepeatDays.Contains(dateTime.DayOfWeek) && t.TimeStart.Date <= dateTime.Date
+                            : t.TimeStart.Date == dateTime.Date)
+                .OrderBy(t => t.TimeStart.TimeOfDay)
+                .ToList();
+        }
         public void Logout()
         {
             CurrentKid = null;

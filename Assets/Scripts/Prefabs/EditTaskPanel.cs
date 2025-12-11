@@ -145,11 +145,13 @@ public class EditTaskPanel : MonoBehaviour
                 _dateInputField.interactable = false;
             }
 
-            _timePicker.SetTime(0, 0);
-            if (_task.TimeStart != null)
-            {
-                _timePicker.SetTime(_task.TimeStart);
-            }
+
+            _timePicker.SetTime(_task.TimeStart);
+            //_timePicker.SetTime(0, 0);
+            //if (_task.TimeStart != null)
+            //{
+            //    _timePicker.SetTime(_task.TimeStart);
+            //}
 
             _priceInputField.text = _task.Price.ToString();
         }

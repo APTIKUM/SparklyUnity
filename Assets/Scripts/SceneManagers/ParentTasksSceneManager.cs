@@ -57,21 +57,11 @@ public class ParentTasksSceneManager : MonoBehaviour
         SetupButtons();
     }
 
-    private List<KidTask> GetCurrentDateTasks()
-    {
-        return KidService.Instance.CurrentKid.Tasks
-            .Where(t => t.IsRepetitive
-                        ? t.RepeatDays.Contains(SelectedDate.DayOfWeek) && t.TimeStart.Date <= SelectedDate.Date
-                        : t.TimeStart.Date == SelectedDate.Date)
-            .OrderBy(t => t.TimeStart.TimeOfDay)
-            .ToList();
-    }
-
     private void SetupTasks()
     {
         ClearContent();
 
-        foreach (var task in GetCurrentDateTasks())
+        foreach (var task in KidService.Instance.GetCurrentKidTasksByDate(SelectedDate))
         {
             GameObject newKidButton = Instantiate(_taskButtonPrefab, _contentTasks);
 
