@@ -2,13 +2,14 @@ using Assets.Scripts.Models;
 using Assets.Scripts.Services;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TMPro;
-using Unity.Mathematics;
-using Unity.VisualScripting;
+using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.UI.Extensions;
+using Unity.Mathematics;
 
 public class EditTaskPanel : MonoBehaviour
 {
@@ -25,16 +26,35 @@ public class EditTaskPanel : MonoBehaviour
     [SerializeField] private Button _deleteButton;
     [SerializeField] private ParentTasksSceneManager _parentTasksSceneManager;
 
+    private DateTime _taskDateTime;
     private List<string> _imageSpriteNames = new();
     private List<Toggle> _toggleDaysOfWeek = new();
+    private List<DayOfWeek> _selectedDays = new();
 
     private KidTask _task => KidTaskService.Instance.CurrentKidTask;
 
     private void Awake()
     {
         SetupButtons();
+        SetupInputFields();
         SetupImageScrollSnap();
         SetupDaysOfWeek();
+    }
+
+    private void SetupInputFields()
+    {
+        _dateInputField.onEndEdit.AddListener((value) =>
+        {
+            if (DateTime.TryParseExact(value, "dd.MM.yyyy",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result))
+            {
+                _taskDateTime = result;
+            }
+            else
+            {
+                _dateInputField.text = _taskDateTime.ToString("dd.MM.yyyy");
+            }
+        });
     }
 
     private void SetupDaysOfWeek()
@@ -42,6 +62,34 @@ public class EditTaskPanel : MonoBehaviour
         _toggleDaysOfWeek = _dayOfWeek.GetComponentsInChildren<Toggle>(true).ToList();
         _toggleDaysOfWeek.Insert(0, _toggleDaysOfWeek.Last());
         _toggleDaysOfWeek.RemoveAt(7);
+
+
+        foreach (var toggle in _toggleDaysOfWeek)
+        {
+            toggle.onValueChanged.AddListener((isOn) => 
+            {
+                _selectedDays = new List<DayOfWeek>();
+
+                for (int i = 0; i < _toggleDaysOfWeek.Count; i++)
+                {
+                    if (_toggleDaysOfWeek[i].isOn)
+                    {
+                        _selectedDays.Add((DayOfWeek)i);
+                    }
+                }
+
+                if (_selectedDays.Count > 0)
+                {
+                    _dateInputField.text = "–егул€рно";
+                    _dateInputField.interactable = false;
+                }
+                else
+                {
+                    _dateInputField.interactable = true;
+                    _dateInputField.text = _taskDateTime.ToString("dd.MM.yyyy");
+                }
+            });
+        }
 
         SetOffDaysOfWeek();
     }
@@ -61,8 +109,14 @@ public class EditTaskPanel : MonoBehaviour
         _slidePanel.SlideIn();
         LoadTaskData();
     }
-    public void Close()
+
+    public async void Close(bool isNeedUpdate = true)
     {
+        if (isNeedUpdate)
+        {
+            await _parentTasksSceneManager.UpdateKidTasksAsync();
+        }
+
         _slidePanel.SlideOut();
     }
 
@@ -74,20 +128,24 @@ public class EditTaskPanel : MonoBehaviour
             _titleInputField.text = _task.Title;
             _descriptionInputField.text = _task.Description;
 
-            _dateInputField.text = _task.IsRepetitive 
-                ? _parentTasksSceneManager.SelectedDate.ToString("dd.MM.yyyy")
-                : _task.TimeStart.Date.ToString("dd.MM.yyyy");
+            _taskDateTime = _task.TimeStart.Date;
+            _dateInputField.text = _taskDateTime.ToString("dd.MM.yyyy");
 
             SetOffDaysOfWeek();
+            _dateInputField.interactable = true;
             if (_task.IsRepetitive)
             {
+
                 foreach (int day in _task.RepeatDays)
                 {
                     _toggleDaysOfWeek[day].isOn = true;
                 }
+
+                _dateInputField.text = "–егул€рно";
+                _dateInputField.interactable = false;
             }
 
-
+            _timePicker.SetTime(0, 0);
             if (_task.TimeStart != null)
             {
                 _timePicker.SetTime(_task.TimeStart);
@@ -106,40 +164,37 @@ public class EditTaskPanel : MonoBehaviour
 
         if (_closeButton != null)
         {
-            _closeButton.onClick.AddListener(Close);
+            _closeButton.onClick.AddListener(() => Close(false));
+        }
+
+        if (_deleteButton != null)
+        {
+            _deleteButton.onClick.AddListener(async () =>
+            {
+                if (await KidTaskService.Instance.DeleteCurrentTaskAsync())
+                {
+                    Close();
+                }
+            });
         }
     }
 
     private async void UpdateTask()
     {
-
-        //{
-        //  "title": "string",
-        //  "description": "string",
-        //  "price": 0,
-        //  "timeStart": "2025-12-10T21:20:26.515Z",
-        //  "isRepetitive": true,
-        //  "imageUrl": "string"
-        //}
-
-
         var dataUpdate = new
         {
             title = _titleInputField.text,
             description = _descriptionInputField.text,
             price = int.Parse(_priceInputField.text),
             imageUrl = _imageSpriteNames[_imageScrollSnap.CurrentPage()],
-            timeStart = _task.IsRepetitive 
-            ? new DateTime(_task.TimeStart.Year, _task.TimeStart.Month, _task.TimeStart.Day, _timePicker.Hour, _timePicker.Minute, 0)
-            : _task.TimeStart
+            timeStart = _task.IsRepetitive
+            ? _task.TimeStart.Date.AddHours(_timePicker.Hour).AddMinutes(_timePicker.Minute)
+            : _taskDateTime.AddHours(_timePicker.Hour).AddMinutes(_timePicker.Minute),
+            repeatDaysJson = JsonConvert.SerializeObject(_selectedDays)
         };
 
-        var success = await KidTaskService.Instance.UpdateCurrentTaskAsync(dataUpdate) != null;
-
-
-        if (success)
+        if (await KidTaskService.Instance.UpdateCurrentTaskAsync(dataUpdate) != null)
         {
-            await _parentTasksSceneManager.UpdateKidTasksAsync();
             Close();
         }
 

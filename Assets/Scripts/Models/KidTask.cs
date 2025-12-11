@@ -16,7 +16,7 @@ namespace Assets.Scripts.Models
         public DateTime? TimeEnd { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
         public bool IsCompleted { get; set; } = false;
-        public bool IsRepetitive { get; set; } = false;
+        public bool IsRepetitive => RepeatDays.Count > 0;
         public string RepeatDaysJson { get; set; } = "[]";
         public string CompletedDatesJson { get; set; } = "[]";
 

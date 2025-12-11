@@ -17,6 +17,7 @@ public class TaskButtonPrefab : MonoBehaviour
     private KidTask _task;
 
     public event Action OnTaskClicked;
+    public event Action OnToggleChanged;
 
     public void Initialize(KidTask task, DateTime dateTime)
     {
@@ -25,6 +26,17 @@ public class TaskButtonPrefab : MonoBehaviour
         _toggle.isOn = task.IsRepetitive ? task.CompletedDates.Contains(dateTime.Date) : task.IsCompleted;
         ImageLoader.LoadImage(_image, task.ImageUrl);
 
+        _toggle.onValueChanged.AddListener(async (isOn) =>
+        {
+            if (await KidTaskService.Instance.CompleteTaskAsync(task, isOn, dateTime) != null)
+            {
+                OnToggleChanged?.Invoke();
+            }
+            else
+            {
+                _toggle.isOn = false;
+            }
+        });
 
         if (task.TimeStart.Hour != 0 || task.TimeStart.Minute != 0)
         {

@@ -1,6 +1,7 @@
 ﻿using Assets.Scripts.Models;
 using System;
 using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Assets.Scripts.Services
@@ -37,6 +38,40 @@ namespace Assets.Scripts.Services
                 throw new Exception($"Update failed: {ex.Message}");
             }
 
+        }
+
+        public async Task<bool> DeleteTaskAsync(KidTask task)
+        {
+            return await ApiService.Instance.DeleteKidTaskAsync(task.Id);
+        }
+        public async Task<bool> DeleteCurrentTaskAsync()
+        {
+            return await DeleteTaskAsync(CurrentKidTask);
+        }
+
+        
+        public async Task<KidTask> CompleteTaskAsync(KidTask task, bool isSetComplete, DateTime date)
+        {
+            return await ApiService.Instance.CompleteKidTaskAsync(task.Id, isSetComplete, date);
+        }
+
+
+        public async Task<KidTask> CompleteCurrentTaskAsync(bool isSetComplete, DateTime date)
+        {
+            return await ApiService.Instance.CompleteKidTaskAsync(CurrentKidTask.Id, isSetComplete, date);
+        }
+
+        public async Task<KidTask> CreateTaskAsync(string kidId, object dataCreate)
+        {
+            try
+            {
+                return await ApiService.Instance.CreateKidTaskAsync(kidId, dataCreate);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Create failed: {ex.Message}");
+                throw new Exception($"Create failed: {ex.Message}");
+            }
         }
 
     }

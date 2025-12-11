@@ -193,7 +193,7 @@ namespace Assets.Scripts.Services
 
         public async Task<KidTask> CompleteKidTaskAsync(int taskId, bool isSetCompleted, DateTime dateTime)
         {
-            var json = await RequestAsync($"KidTasks/{taskId}/complete?isSetCompleted={isSetCompleted}&dateOnly={dateTime}", "PUT");
+            var json = await RequestAsync($"KidTasks/{taskId}/complete?isSetCompleted={isSetCompleted}&dateOnly={dateTime.Month}.{dateTime.Day}.{dateTime.Year}", "PUT");
 
             return JsonConvert.DeserializeObject<KidTask>(json);
         }

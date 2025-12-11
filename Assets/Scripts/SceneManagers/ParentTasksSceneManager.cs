@@ -51,7 +51,7 @@ public class ParentTasksSceneManager : MonoBehaviour
     private void Awake()
     {
         SetupDropdown();
-        SetupKidData();
+        LoadKidData();
         SetupToggleDayPanel();
         SelectedDate = DateTime.Now.Date;
         SetupButtons();
@@ -63,6 +63,7 @@ public class ParentTasksSceneManager : MonoBehaviour
             .Where(t => t.IsRepetitive
                         ? t.RepeatDays.Contains(SelectedDate.DayOfWeek) && t.TimeStart.Date <= SelectedDate.Date
                         : t.TimeStart.Date == SelectedDate.Date)
+            .OrderBy(t => t.TimeStart.TimeOfDay)
             .ToList();
     }
 
@@ -78,6 +79,7 @@ public class ParentTasksSceneManager : MonoBehaviour
             {
                 taskButtonItem.Initialize(task, SelectedDate);
                 taskButtonItem.OnTaskClicked += _editTaskPanel.Open;
+                taskButtonItem.OnToggleChanged += LoadKidData;
             }
         }
     }
@@ -113,8 +115,11 @@ public class ParentTasksSceneManager : MonoBehaviour
 
         if (_buttonAddTask != null)
         {
-            _buttonAddTask.onClick.AddListener(() =>
+            _buttonAddTask.onClick.AddListener(async () =>
             {
+                KidTaskService.Instance.CurrentKidTask = await KidTaskService.Instance.CreateTaskAsync(KidService.Instance.CurrentKid.Id,
+                                                                                                        new { timeStart = SelectedDate });
+
                 _editTaskPanel.Open();
             });
         }
@@ -175,10 +180,11 @@ public class ParentTasksSceneManager : MonoBehaviour
 
     }
 
-    private void SetupKidData()
+    private async void LoadKidData()
     {
         if (ParentService.Instance.SelectedKid != null)
         {
+            await KidService.Instance.RefreshCurrentKidAsync();
             if (_kidBalanceText != null)
             {
                 _kidBalanceText.text = ParentService.Instance.SelectedKid.GameBalance.ToString();
@@ -202,7 +208,7 @@ public class ParentTasksSceneManager : MonoBehaviour
         Debug.Log(ParentService.Instance.SelectedKid.Name);
 
         await UpdateKidTasksAsync();
-        SetupKidData();
+        LoadKidData();
     }
 
     public async Task UpdateKidTasksAsync()

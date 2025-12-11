@@ -43,7 +43,7 @@ namespace Assets.Scripts.Services
                 //}
 
                 CurrentKid = await ApiService.Instance.GetKidAsync(kidId);
-
+                await LoadKidTasksToCurrentKidAsync();
                 Debug.Log($"Kid Login success: {CurrentKid.Name} (ID: {CurrentKid.Id})");
                 return CurrentKid;
             }
@@ -71,8 +71,10 @@ namespace Assets.Scripts.Services
 
             try
             {
+                
                 CurrentKid = await ApiService.Instance.GetKidAsync(CurrentKid.Id);
                 Debug.Log($"Kid data refreshed: {CurrentKid.Name}");
+                await LoadKidTasksToCurrentKidAsync();
                 return CurrentKid;
             }
             catch (Exception ex)
