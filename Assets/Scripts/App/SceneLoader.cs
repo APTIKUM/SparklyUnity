@@ -45,6 +45,8 @@ namespace Assets.Scripts.App
 
         public static void GoToKidGamesScene() =>
                 GoToScene("KidGamesScene");
+        public static void GoToMemoryGame() =>
+                GoToScene("MemoryGame");
 
         public static void GoToScene(string sceneName)
         {
