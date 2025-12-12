@@ -126,7 +126,14 @@ namespace Assets.Scripts.Services
 
         public async Task<Kid> UpdateCurrentKidAsync(object dataUpdate)
         {
-            return await UpdateKidAsync(CurrentKid.Id, dataUpdate);
+            var updatedKid = await UpdateKidAsync(CurrentKid.Id, dataUpdate);
+
+            if (updatedKid != null)
+            {
+                CurrentKid = updatedKid;
+            }
+
+            return updatedKid;
         }
 
         public async Task<List<KidTask>> GetKidTasksAsync(string kidId)
@@ -146,6 +153,11 @@ namespace Assets.Scripts.Services
 
         public async Task<List<KidTask>> LoadKidTasksToKidAsync(Kid kid)
         {
+            if (kid == null)
+            {
+                return null;
+            }
+
             try
             {
                 kid.Tasks = await GetKidTasksAsync(kid.Id);

@@ -23,6 +23,9 @@ public class CardController : MonoBehaviour
     [Header("Данные карточки")]
     public int cardId;
 
+
+    public bool IsSelected { get; set; }
+
     // Приватные переменные
     private bool isFlipped = false;
     private bool isAnimating = false;
@@ -93,9 +96,11 @@ public class CardController : MonoBehaviour
 
     void OnCardClicked()
     {
-        ScaleItemImage();
+
         if (CanBeFlipped())
         {
+            IsSelected = true;
+            ScaleItemImage();
             StartCoroutine(FlipCardAnimation());
         }
     }
@@ -103,7 +108,7 @@ public class CardController : MonoBehaviour
     bool CanBeFlipped()
     {
         return !isAnimating && !isMatched && !isFlipped &&
-               gameManager != null && gameManager.CanFlipCard();
+               gameManager != null && gameManager.CanFlipCard() && !IsSelected;
     }
 
     IEnumerator FlipCardAnimation()
@@ -127,7 +132,6 @@ public class CardController : MonoBehaviour
 
         isAnimating = false;
 
-        // Уведомляем GameManager о перевороте
         if (gameManager != null && isFlipped)
         {
             gameManager.OnCardFlipped(this);
@@ -183,6 +187,7 @@ public class CardController : MonoBehaviour
         if (!isAnimating && isFlipped)
         {
             yield return StartCoroutine(FlipAnimation());
+            IsSelected = false;
         }
     }
 

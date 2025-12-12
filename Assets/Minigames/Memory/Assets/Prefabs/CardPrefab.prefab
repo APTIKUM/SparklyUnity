@@ -68,7 +68,7 @@ MonoBehaviour:
   clickScale: 0.95
   hoverScale: 1.05
   matchedAlpha: 0.4
-  itemImageScale: 0.73
+  itemImageScale: 0.65
   cardId: 0
 --- !u!1 &1092435058433012396
 GameObject:

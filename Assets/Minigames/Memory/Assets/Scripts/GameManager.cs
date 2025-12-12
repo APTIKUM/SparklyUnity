@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using System.Linq;
 
 public enum DifficultyLevel
 {
@@ -58,7 +59,7 @@ public class GameManager : MonoBehaviour
     public GameObject winPanel;
     public TMP_Text winMovesText;
     public TMP_Text winTimeText;
-    public Button mainMenuButton;
+    //public Button mainMenuButton;
 
     // Игровые переменные
     private List<CardController> cards = new List<CardController>();
@@ -85,7 +86,7 @@ public class GameManager : MonoBehaviour
         backToMenuButton.onClick.AddListener(BackToMenu);
 
         // Настраиваем кнопки экрана победы
-        mainMenuButton.onClick.AddListener(BackToMenu);
+        //mainMenuButton.onClick.AddListener(BackToMenu);
 
         // Показываем меню при старте
         ShowMenu();
@@ -281,6 +282,8 @@ public class GameManager : MonoBehaviour
     {
         if (!canFlip || !isGameActive) return;
 
+        Debug.Log($"card {card.CardId} flipped!");
+
         if (firstCard == null)
         {
             firstCard = card;
@@ -300,7 +303,7 @@ public class GameManager : MonoBehaviour
         canFlip = false;
 
         // Небольшая задержка перед проверкой
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(0.4f);
 
         if (firstCard.CardId == secondCard.CardId)
         {
@@ -324,6 +327,8 @@ public class GameManager : MonoBehaviour
         }
 
         // Сбрасываем выбранные карточки
+        firstCard.IsSelected = false;
+        secondCard.IsSelected= false;
         firstCard = null;
         secondCard = null;
         canFlip = true;
@@ -371,7 +376,7 @@ public class GameManager : MonoBehaviour
         if (difficultyText != null)
         {
             DifficultySettings settings = GetDifficultySettings(currentDifficulty);
-            difficultyText.text = $"Сложность: {settings.levelName}";
+            difficultyText.text = $"{settings.levelName}";
         }
     }
 
@@ -387,6 +392,6 @@ public class GameManager : MonoBehaviour
 
     public bool CanFlipCard()
     {
-        return canFlip && isGameActive && (firstCard == null || secondCard == null);
+        return canFlip && isGameActive && (firstCard == null || secondCard == null) && cards.Count(c => c.IsSelected) <= 1;
     }
 }

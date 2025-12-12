@@ -35,7 +35,6 @@ namespace Assets.Scripts.Services
                 DontDestroyOnLoad(obj);
 
                 Instance.CurrentParent = await ApiService.Instance.GetParentAsync(4);
-
                 await Instance.LoadKidsAsync();
             }
         }
